@@ -25,7 +25,7 @@ export const stats = [
   { value: "~3,000", label: "monthly visitors, SAU Study Platform" },
   { value: "162", label: "courses, ৩টি ফ্যাকাল্টি জুড়ে" },
   { value: "94.06%", label: "accuracy, rice disease model" },
-  { value: "12+", label: "GitHub repositories" },
+  { value: "63+", label: "GitHub repositories" },
 ] as const;
 
 export const techStack = [
