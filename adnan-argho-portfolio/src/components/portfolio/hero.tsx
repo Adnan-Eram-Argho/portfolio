@@ -1,3 +1,5 @@
+import { FileText } from "lucide-react";
+import { RESUME_URL } from "@/lib/data";
 import { PaddyField } from "./paddy-field";
 
 export function Hero() {
@@ -23,6 +25,16 @@ export function Hero() {
             </a>
             <a href="#contact" className="btn bg-background text-ink hover:bg-ink hover:text-background">
               যোগাযোগ করুন
+            </a>
+            {/* Phones get this in the menu: a third button would cover the picture */}
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn hidden border-2 border-ink py-1.5 hover:bg-ink hover:text-background sm:inline-flex"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              Resume
             </a>
           </div>
         </div>

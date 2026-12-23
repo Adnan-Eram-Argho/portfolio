@@ -6,9 +6,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Check, Copy, Loader2 } from "lucide-react";
-import { EMAIL, FACEBOOK_URL, GITHUB_URL, LINKEDIN_URL, WEB3FORMS_KEY } from "@/lib/data";
+import { EMAIL, FACEBOOK_URL, GITHUB_URL, LINKEDIN_URL, RESUME_URL, WEB3FORMS_KEY } from "@/lib/data";
 
 const socials = [
+  { label: "Resume", href: RESUME_URL },
   { label: "GitHub", href: GITHUB_URL },
   { label: "LinkedIn", href: LINKEDIN_URL },
   { label: "Facebook", href: FACEBOOK_URL },

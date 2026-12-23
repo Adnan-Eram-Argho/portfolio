@@ -9,6 +9,8 @@ export const EMAIL = "arghoadnaneram@gmail.com";
  */
 export const WEB3FORMS_KEY = "00ce3eb0-0988-4d2e-a462-053e49b59f80";
 
+export const RESUME_URL =
+  "https://drive.google.com/file/d/12a9suNcpVx4yaeUQa86M4ob-FoJam4lE/view";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/md-adnan-eram-argho";
 export const FACEBOOK_URL = "https://www.facebook.com/adnaneramargho";
 

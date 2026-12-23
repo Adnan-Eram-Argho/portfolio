@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { navLinks } from "@/lib/data";
+import { navLinks, RESUME_URL } from "@/lib/data";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Navbar() {
@@ -45,7 +45,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 ${open ? "" : "transition-colors duration-300"} ${
         scrolled || open ? "bg-background shadow-[0_1px_0_var(--color-line)]" : ""
       }`}
     >
@@ -99,6 +99,17 @@ export function Navbar() {
               </a>
             </li>
           ))}
+          <li>
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setOpen(false)}
+              className="block py-3 text-2xl font-semibold"
+            >
+              Resume
+            </a>
+          </li>
         </ul>
       )}
     </header>
