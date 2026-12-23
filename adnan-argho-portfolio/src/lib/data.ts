@@ -1,6 +1,14 @@
 export const GITHUB_URL = "https://github.com/Adnan-Eram-Argho";
 export const EMAIL = "arghoadnaneram@gmail.com";
 
+
+/**
+ * Web3Forms access key: contact form-এর মেসেজ inbox-এ পাঠায়।
+ * https://web3forms.com থেকে নিন। এটা public key, কোডে থাকলে সমস্যা নেই।
+ * খালি থাকলে form visitor-এর নিজের mail app খুলে দেয়।
+ */
+export const WEB3FORMS_KEY = "00ce3eb0-0988-4d2e-a462-053e49b59f80";
+
 export const LINKEDIN_URL = "https://www.linkedin.com/in/md-adnan-eram-argho";
 export const FACEBOOK_URL = "https://www.facebook.com/adnaneramargho";
 
@@ -37,6 +45,9 @@ export const techStack = [
   },
 ] as const;
 
+/** Files in public/ need the GitHub Pages sub-path in front. */
+const asset = (path: string) => `${process.env.NEXT_PUBLIC_BASE_PATH || ""}${path}`;
+
 export type Project = {
   category: string;
   title: string;
@@ -56,7 +67,7 @@ export const projects: Project[] = [
       "বাংলাদেশি farmers-দের জন্য offline-first PWA — EfficientNet-B0 + CBAM মডেল (৯৪.০৬% accuracy) leaf ছবি থেকে rice disease (Blast, Brown Spot, Leaf Scald) ধরে। Image quality validation, contrast stretching, TTA — সব আছে; বাংলা/English দুই ভাষায় UI, একবার লোডের পর ১০০% offline চলে।",
     tags: ["React", "Vite", "ONNX Runtime", "Tailwind", "PWA"],
     liveUrl: "https://rice-ai-app.vercel.app",
-    image: "/images/work/rice.webp",
+    image: asset("/images/work/rice.webp"),
   },
   {
     category: "Board Game",
@@ -66,7 +77,7 @@ export const projects: Project[] = [
     tags: ["React", "TypeScript", "Socket.io", "Node.js", "Tailwind"],
     liveUrl: "https://arghor-monopoly.vercel.app",
     codeUrl: "https://github.com/Adnan-Eram-Argho/Arghor-monopoly",
-    image: "/images/work/monopoly.webp",
+    image: asset("/images/work/monopoly.webp"),
   },
   {
     category: "SAU Study Hub",
@@ -76,7 +87,7 @@ export const projects: Project[] = [
     tags: ["React", "TypeScript", "Supabase", "Express", "Groq AI", "Tailwind"],
     liveUrl: "https://question-bank-app-five.vercel.app",
     codeUrl: "https://github.com/Adnan-Eram-Argho/question-bank-app",
-    image: "/images/work/sau-study.webp",
+    image: asset("/images/work/sau-study.webp"),
   },
   {
     category: "Blog",
@@ -86,7 +97,7 @@ export const projects: Project[] = [
     tags: ["Next.js 16", "TypeScript", "Supabase", "Tailwind 4", "Groq AI"],
     liveUrl: "https://sau-blogs.vercel.app/",
     codeUrl: "https://github.com/Adnan-Eram-Argho/sau-blog",
-    image: "/images/work/econhub.webp",
+    image: asset("/images/work/econhub.webp"),
   },
   {
     category: "Study Notes",
@@ -96,7 +107,7 @@ export const projects: Project[] = [
     tags: ["Python", "NumPy", "Pandas", "Flask", "Streamlit"],
     liveUrl: "https://adnan-eram-argho.github.io/My-Data_science_journey/index.html",
     codeUrl: "https://github.com/Adnan-Eram-Argho/My-Data_science_journey",
-    image: "/images/work/data-science.webp",
+    image: asset("/images/work/data-science.webp"),
   },
   {
     category: "Alumni Network",
@@ -106,7 +117,7 @@ export const projects: Project[] = [
     tags: ["Next.js", "Supabase", "Vercel"],
     liveUrl: "https://sau-alumni.vercel.app/",
     codeUrl: "https://github.com/Adnan-Eram-Argho/sau-alumni",
-    image: "/images/work/alumni.webp",
+    image: asset("/images/work/alumni.webp"),
   },
 ];
 

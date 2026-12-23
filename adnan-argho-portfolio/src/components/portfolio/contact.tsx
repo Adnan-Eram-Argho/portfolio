@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Check, Copy, Loader2 } from "lucide-react";
-import { EMAIL, FACEBOOK_URL, GITHUB_URL, LINKEDIN_URL } from "@/lib/data";
+import { EMAIL, FACEBOOK_URL, GITHUB_URL, LINKEDIN_URL, WEB3FORMS_KEY } from "@/lib/data";
 
 const socials = [
   { label: "GitHub", href: GITHUB_URL },
@@ -22,6 +22,12 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+/** Opens the visitor's own mail app with what they already wrote. */
+function openMailApp({ name, message }: FormValues) {
+  const subject = encodeURIComponent(`Portfolio: ${name}`);
+  window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(message)}`;
+}
 
 export function Contact() {
   const [submitting, setSubmitting] = useState(false);
@@ -47,14 +53,30 @@ export function Contact() {
   };
 
   const onSubmit = async (values: FormValues) => {
+    if (values.website) return; // honeypot: a bot filled the hidden field
+    if (!WEB3FORMS_KEY) {
+      openMailApp(values);
+      toast.info("আপনার mail app খুলছে", {
+        description: `না খুললে সরাসরি লিখুন: ${EMAIL}`,
+        duration: 10000,
+      });
+      return;
+    }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/contact", {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio: ${values.name}`,
+          name: values.name,
+          email: values.email,
+          message: values.message,
+        }),
       });
-      if (!res.ok) throw new Error("Request failed");
+      const result = await res.json();
+      if (!res.ok || !result.success) throw new Error("Request failed");
       toast.success("মেসেজ পাঠানো হয়েছে!", {
         description: "ধন্যবাদ, শীঘ্রই রিপ্লাই দেব ইনশাআল্লাহ।",
       });
@@ -65,10 +87,7 @@ export function Contact() {
         duration: 12000,
         action: {
           label: "Email করুন",
-          onClick: () => {
-            const subject = encodeURIComponent(`Portfolio: ${values.name}`);
-            window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${encodeURIComponent(values.message)}`;
-          },
+          onClick: () => openMailApp(values),
         },
       });
     } finally {
