@@ -264,6 +264,21 @@
     transform: translateY(70px) scale(0.95);
   }
 }
+@keyframes player-in {
+  from {
+    transform: translateX(calc(-100% - 2rem));
+  }
+}
+@keyframes disc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes eq-bar {
+  from {
+    transform: scaleY(0.25);
+  }
+}
 @keyframes grow {
   from {
     transform: scaleY(0.15);
@@ -274,6 +289,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .disc-spin {
+    animation: disc-spin 4s linear infinite;
+  }
+  .eq-bar {
+    animation: eq-bar 0.6s ease-in-out infinite alternate;
+  }
+  .player-in {
+    animation: player-in 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
   /* Wind repaints the field, so keep it to devices with a mouse. */
   @media (hover: hover) {
     .sway {

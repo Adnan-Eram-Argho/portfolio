@@ -5,6 +5,7 @@ import { TechStack } from "@/components/portfolio/tech-stack";
 import { Projects } from "@/components/portfolio/projects";
 import { Journey } from "@/components/portfolio/journey";
 import { Contact } from "@/components/portfolio/contact";
+import { MusicPlayer } from "@/components/portfolio/music-player";
 import { Footer } from "@/components/portfolio/footer";
 
 export default function Home() {
@@ -26,6 +27,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <MusicPlayer />
     </div>
   );
 }

@@ -15,6 +15,10 @@
 
 Key খালি থাকলে form visitor-এর নিজের mail app খুলে দেয়।
 
+## Background music
+
+গানটা original, `scripts/make-music.py` দিয়ে বানানো, তাই copyright নেই। বদলাতে চাইলে script-টা এডিট করে `python scripts/make-music.py` চালান। Tempo বা দৈর্ঘ্য বদলালে script যে loop সময় দেখায় সেটা `src/components/portfolio/music-player.tsx`-এর `loopLength`-এ বসান।
+
 ## Live-এর মতো করে লোকালে build
 
 ```powershell

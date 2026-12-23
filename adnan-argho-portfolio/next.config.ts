@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: false,
+  // The music player lives bottom-left
+  devIndicators: { position: "bottom-right" },
 };
 
 export default nextConfig;
