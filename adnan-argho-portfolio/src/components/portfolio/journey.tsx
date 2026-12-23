@@ -1,4 +1,7 @@
+"use client";
+
 import { journey } from "@/lib/data";
+import { useLang } from "@/lib/lang";
 
 const LEAF = "var(--leaf)";
 
@@ -47,21 +50,24 @@ function RicePlant({ stage }: { stage: number }) {
 }
 
 export function Journey() {
+  const { t } = useLang();
   return (
     <section id="journey" className="bg-mist py-20 md:py-28">
       <div className="wrap">
-        <h2 className="section-title">আমার যাত্রা</h2>
-        <p className="mb-10 mt-4 text-lg text-moss">বীজ থেকে ফসল, এক এক বছর করে।</p>
+        <h2 className="section-title">{t({ en: "My journey", bn: "আমার যাত্রা" })}</h2>
+        <p className="mb-10 mt-4 text-lg text-moss">
+          {t({ en: "From seed to harvest, one year at a time.", bn: "বীজ থেকে ফসল, এক এক বছর করে।" })}
+        </p>
         <ol className="grid gap-y-10 lg:grid-cols-5">
           {journey.map((item, i) => (
-            <li key={item.year} className="grid grid-cols-[5.5rem_1fr] gap-x-4 lg:block">
+            <li key={item.year.en} className="grid grid-cols-[5.5rem_1fr] gap-x-4 lg:block">
               <div className="flex items-end justify-center self-start border-b-4 border-[#8a5a34] lg:h-48 lg:justify-start">
                 <RicePlant stage={i} />
               </div>
               <div className="lg:pr-7 lg:pt-5">
-                <p className="text-2xl font-bold leading-tight text-ember">{item.year}</p>
-                <h3 className="mt-1 text-xl font-bold leading-tight">{item.title}</h3>
-                <p className="mt-2 text-base text-moss">{item.description}</p>
+                <p className="text-2xl font-bold leading-tight text-ember">{t(item.year)}</p>
+                <h3 className="mt-1 text-xl font-bold leading-tight">{t(item.title)}</h3>
+                <p className="mt-2 text-base text-moss">{t(item.description)}</p>
               </div>
             </li>
           ))}

@@ -110,7 +110,8 @@
   --sidebar-ring: #0e3f2c;
 }
 
-[data-theme="dark"] {
+[data-theme="dark"],
+[data-gate] {
   color-scheme: dark;
   --ink: #eaf3ec;
   --moss: #a9beb3;
@@ -138,6 +139,11 @@
   --rice-near: #0f3b2c;
   --rice-light: #7fae5a;
   --night: 1;
+}
+
+/* Before dawn: the field is dark, but it is the sun that waits, not the moon. */
+[data-gate]:not([data-theme="dark"]) {
+  --disc: #ef4a2b;
 }
 
 @layer base {
@@ -225,8 +231,43 @@
 .hero-sky {
   background: linear-gradient(var(--sky-top), var(--sky-mid) 35%, var(--sky-low) 60%);
 }
+/* The opening screen (see dawn-gate.tsx) */
+.dawn-gate,
+.gate-only {
+  display: none;
+}
+[data-gate] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+[data-gate] :is(.dawn-gate, .gate-only) {
+  display: block;
+}
+[data-gate] .gated {
+  visibility: hidden;
+}
+[data-gate] :is(.sunrise, .sprouting, .player-in) {
+  animation: none;
+}
+[data-gate] .sunrise {
+  transform: translateY(var(--sun-from, 90px));
+}
+[data-gate] .sprouting {
+  transform: scaleY(0.22);
+}
 .night-only {
   opacity: var(--night);
+}
+.day-only {
+  opacity: calc(1 - var(--night));
+}
+.sky-disc {
+  cursor: pointer;
+  user-select: none;
+}
+.disc-ring {
+  opacity: 0;
+  transform-origin: 1010px 172px;
 }
 
 /* Day/night spreads from the clicked point (see lib/theme.ts). */
@@ -239,7 +280,7 @@
 /* The sun comes up once, on load. */
 @keyframes sunrise {
   from {
-    transform: translateY(190px);
+    transform: translateY(var(--sun-from, 90px));
   }
 }
 .sunrise {
@@ -269,6 +310,32 @@
     transform: translateX(calc(-100% - 2rem));
   }
 }
+@keyframes sprouting {
+  from {
+    transform: scaleY(0.22);
+  }
+}
+@keyframes lift-hint {
+  50% {
+    transform: translateY(-14px);
+  }
+}
+@keyframes disc-ring {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
 @keyframes disc-spin {
   to {
     transform: rotate(360deg);
@@ -289,6 +356,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .sprouting {
+    animation: sprouting 1.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+  .lift-hint {
+    animation: lift-hint 1.5s ease-in-out infinite;
+  }
+  .disc-ring {
+    animation: disc-ring 2.8s ease-out 2.2s infinite;
+  }
   .disc-spin {
     animation: disc-spin 4s linear infinite;
   }
@@ -300,6 +376,9 @@
   }
   /* Wind repaints the field, so keep it to devices with a mouse. */
   @media (hover: hover) {
+    .twinkle {
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
     .sway {
       animation: sway 3.6s ease-in-out infinite alternate;
     }

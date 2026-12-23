@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anek_Bangla, Anek_Latin } from "next/font/google";
 import "./globals.css";
+import { LANG_KEY } from "@/lib/lang-key";
 import { THEME_KEY } from "@/lib/theme";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -42,14 +43,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="bn" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${anekLatin.variable} ${anekBangla.variable} antialiased`}
       >
-        {/* Before first paint, so a saved night theme never flashes white */}
+        {/* Before first paint, so a saved night theme never flashes white. Language: the saved
+            choice, else Bangla for browsers set to Bangla, else English. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("${THEME_KEY}")==="dark")document.documentElement.dataset.theme="dark"}catch{}`,
+            __html: `try{if(localStorage.getItem("${THEME_KEY}")==="dark")document.documentElement.dataset.theme="dark"}catch{}(function(){var l;try{l=localStorage.getItem("${LANG_KEY}")}catch{}if(l?l==="bn":/^bn/i.test(navigator.language))document.documentElement.lang="bn"})()`,
+          }}
+        />
+        {/* Start in the dark for DawnGate, unless the link points at a section or music was turned
+            off. If the page's code never arrives, it opens by itself. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var d=document.documentElement.dataset,q;try{q=sessionStorage.getItem("music-off")}catch{}if(location.hash||q)return;d.gate="";setTimeout(function(){if(d.gate==="")delete d.gate},5000)})()`,
           }}
         />
         {children}

@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { asset } from "@/lib/data";
+import { useLang } from "@/lib/lang";
 
 /** Original loop made by scripts/make-music.py, which prints these loop points. */
 const TRACK = {
-  title: "ধানক্ষেতের বিট",
+  title: { en: "Dhankhet Beat", bn: "ধানক্ষেতের বিট" },
   src: asset("/audio/dhankhet-beat.mp3"),
   loopStart: 0.5,
   loopLength: 66.206893,
@@ -35,6 +36,7 @@ function wantsQuiet() {
 }
 
 export function MusicPlayer() {
+  const { t } = useLang();
   const root = useRef<HTMLElement>(null);
   const context = useRef<AudioContext | null>(null);
   const [state, setState] = useState<"off" | "loading" | "blocked" | "playing" | "failed">("off");
@@ -69,7 +71,8 @@ export function MusicPlayer() {
       source.start(0, TRACK.loopStart);
       const sync = () => {
         // Sound can be allowed only after the visitor has already switched away.
-        if (document.hidden && ctx.state === "running") void ctx.suspend();
+        const unwanted = document.hidden || pausedByVisitor.current;
+        if (unwanted && ctx.state === "running") void ctx.suspend();
         if (context.current === ctx) setState(ctx.state === "running" ? "playing" : "blocked");
       };
       ctx.addEventListener("statechange", sync);
@@ -115,10 +118,21 @@ export function MusicPlayer() {
   // Browsers usually refuse sound before the visitor has touched the page.
   // When that happens, their first click, tap or key press starts it.
   useEffect(() => {
-    if (state !== "blocked" && state !== "loading") return;
+    if (state !== "off" && state !== "blocked" && state !== "loading") return;
     const onTouch = (e: Event) => {
       if (root.current?.contains(e.target as Node) || pausedByVisitor.current) return;
-      void context.current?.resume();
+      if ((e as KeyboardEvent).key === "Tab") return;
+      if (e.target instanceof Element && e.target.closest("[data-lang-switch]")) return;
+      // "Enter without music" on the opening screen.
+      if (e.target instanceof Element && e.target.closest("[data-quiet]")) {
+        remember(true);
+        setPaused(true);
+        pausedByVisitor.current = true;
+        // The browser starts a waiting player by itself on the first click, so call it off.
+        void context.current?.suspend();
+        return;
+      }
+      if (!wantsQuiet()) void start();
     };
     // Browsers differ on which of these counts as touching the page, so listen to all.
     const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
@@ -145,7 +159,7 @@ export function MusicPlayer() {
     <aside
       ref={root}
       aria-label="Music player"
-      className="on-dark player-in fixed bottom-4 left-4 z-40 flex items-center gap-3 rounded-full bg-paddy p-2 text-white shadow-[0_12px_32px_-8px_#06170f99]"
+      className="gated on-dark player-in fixed bottom-4 left-4 z-40 flex items-center gap-3 rounded-full bg-paddy p-2 text-white shadow-[0_12px_32px_-8px_#06170f99]"
     >
       <svg
         viewBox="0 0 48 48"
@@ -163,15 +177,15 @@ export function MusicPlayer() {
         />
       </svg>
       <p className={`w-32 leading-tight ${needsTouch ? "" : "hidden sm:block"}`}>
-        <span className="block font-bold">{TRACK.title}</span>
+        <span className="block font-bold">{t(TRACK.title)}</span>
         <span className="block text-sm text-white/80">
           {state === "failed"
-            ? "আসেনি, আবার চাপুন"
+            ? t({ en: "Failed, try again", bn: "আসেনি, আবার চাপুন" })
             : state === "loading"
-              ? "আসছে…"
+              ? t({ en: "Loading…", bn: "আসছে…" })
               : needsTouch
-                ? "যেকোনো জায়গায় চাপুন"
-                : "Original beat"}
+                ? t({ en: "Tap anywhere to play", bn: "যেকোনো জায়গায় চাপুন" })
+                : t({ en: "Original beat", bn: "নিজস্ব সুর" })}
         </span>
       </p>
       <span className="flex h-6 items-end gap-[3px]" aria-hidden="true">
@@ -191,8 +205,8 @@ export function MusicPlayer() {
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? "গান থামান" : "গান বাজান"}
-        title={playing ? "গান থামান" : "গান বাজান"}
+        aria-label={playing ? t({ en: "Pause music", bn: "গান থামান" }) : t({ en: "Play music", bn: "গান বাজান" })}
+        title={playing ? t({ en: "Pause music", bn: "গান থামান" }) : t({ en: "Play music", bn: "গান বাজান" })}
         className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-sprout text-[#0c2b20] transition-transform hover:scale-105"
       >
         {playing ? (

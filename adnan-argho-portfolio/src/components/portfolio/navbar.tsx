@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import { navLinks, RESUME_URL } from "@/lib/data";
+import { useLang } from "@/lib/lang";
+import { LangToggle } from "./lang-toggle";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Navbar() {
+  const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
@@ -45,7 +48,7 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 ${open ? "" : "transition-colors duration-300"} ${
+      className={`gated fixed inset-x-0 top-0 z-50 ${open ? "" : "transition-colors duration-300"} ${
         scrolled || open ? "bg-background shadow-[0_1px_0_var(--color-line)]" : ""
       }`}
     >
@@ -59,26 +62,28 @@ export function Navbar() {
               <a href={link.href} aria-current={active === link.href ? "true" : undefined}
                 className="py-3 font-medium decoration-2 underline-offset-8 hover:underline aria-[current]:underline aria-[current]:decoration-sun"
               >
-                {link.label}
+                {t(link.label)}
               </a>
             </li>
           ))}
-          <li>
+          <li className="flex">
+            <LangToggle />
             <ThemeToggle />
           </li>
           <li>
             <a href="#contact" className="btn min-h-11 bg-ink text-background hover:bg-sun hover:text-white">
-              Let&apos;s talk
+              {t({ en: "Let's talk", bn: "কথা বলি" })}
             </a>
           </li>
         </ul>
         <div className="-mr-2.5 flex md:hidden">
+        <LangToggle />
         <ThemeToggle />
         <button
           type="button"
           onClick={() => setOpen(!open)}
           className="flex h-11 w-11 items-center justify-center"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={open ? t({ en: "Close menu", bn: "মেনু বন্ধ করুন" }) : t({ en: "Open menu", bn: "মেনু খুলুন" })}
           aria-expanded={open}
           aria-controls="mobile-menu"
         >
@@ -88,14 +93,14 @@ export function Navbar() {
       </nav>
       {open && (
         <ul id="mobile-menu" className="wrap border-t border-line pb-5 pt-2 md:hidden">
-          {[...navLinks, { label: "Contact", href: "#contact" }].map((link) => (
+          {[...navLinks, { label: { en: "Contact", bn: "যোগাযোগ" }, href: "#contact" }].map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className="block py-3 text-2xl font-semibold"
               >
-                {link.label}
+                {t(link.label)}
               </a>
             </li>
           ))}
@@ -107,7 +112,7 @@ export function Navbar() {
               onClick={() => setOpen(false)}
               className="block py-3 text-2xl font-semibold"
             >
-              Resume
+              {t({ en: "Resume", bn: "জীবনবৃত্তান্ত" })}
             </a>
           </li>
         </ul>

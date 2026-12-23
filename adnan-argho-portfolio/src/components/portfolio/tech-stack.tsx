@@ -3,11 +3,13 @@
 import Image from "next/image";
 import { useState } from "react";
 import { projectId, projectsUsing, techStack } from "@/lib/data";
+import { useLang } from "@/lib/lang";
 
 function UsedIn({ skill }: { skill: string }) {
+  const { t } = useLang();
   return (
     <>
-      <p className="mb-4 text-xl font-bold">{skill} দিয়ে বানানো</p>
+      <p className="mb-4 text-xl font-bold">{t({ en: `Built with ${skill}`, bn: `${skill} দিয়ে বানানো` })}</p>
       <ul className="space-y-3">
         {projectsUsing(skill).map((p) => (
           <li key={p.title}>
@@ -33,15 +35,19 @@ function UsedIn({ skill }: { skill: string }) {
 }
 
 export function TechStack() {
+  const { t } = useLang();
   const [skill, setSkill] = useState("React");
   const [group, setGroup] = useState<string>(techStack[0].title);
 
   return (
     <section id="skills" className="py-20 md:py-28">
       <div className="wrap">
-        <h2 className="section-title">যা যা দিয়ে কাজ করি</h2>
+        <h2 className="section-title">{t({ en: "What I work with", bn: "যা যা দিয়ে কাজ করি" })}</h2>
         <p className="mt-4 max-w-[36rem] text-lg text-moss">
-          রঙিন skill-এ চাপ দিন, কোন project-এ ব্যবহার করেছি দেখাবে।
+          {t({
+            en: "Tap a coloured skill to see which projects use it.",
+            bn: "রঙিন skill-এ চাপ দিন, কোন project-এ ব্যবহার করেছি দেখাবে।",
+          })}
         </p>
         <div className="mt-10 grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-16">
           <div className="space-y-8">

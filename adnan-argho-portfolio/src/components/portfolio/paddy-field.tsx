@@ -1,3 +1,6 @@
+"use client";
+
+import { useLang } from "@/lib/lang";
 import { SkyDisc } from "./theme-toggle";
 
 const HORIZON = 230;
@@ -19,18 +22,13 @@ const seedlings = Array.from({ length: 12 }, (_, i) => {
       transform: `translate(${(CENTER + lane * gap + wobble * 7 * scale).toFixed(1)} 0) scale(${((wobble > 0 ? 1 : -1) * scale).toFixed(3)} ${(scale * (1 + wobble * 0.13)).toFixed(3)})`,
     };
   });
-  return { y: y.toFixed(1), near: i > 7, delay: `${(-i * 0.7).toFixed(1)}s`, plants };
+  return { y: y.toFixed(1), near: i > 7, delay: `${(-i * 0.7).toFixed(1)}s`, growDelay: `${(0.25 + i * 0.07).toFixed(2)}s`, plants };
 });
 
 const stars = Array.from({ length: 46 }, (_, i) => ({
   x: (i * 373) % 1600,
   y: 56 + ((i * 97) % 120),
   r: 1 + (i % 3) * 0.6,
-}));
-
-const fireflies = Array.from({ length: 16 }, (_, i) => ({
-  x: 60 + ((i * 431) % 1500),
-  y: 290 + ((i * 137) % 330),
 }));
 
 const glints = Array.from({ length: 9 }, (_, i) => ({
@@ -41,13 +39,14 @@ const glints = Array.from({ length: 9 }, (_, i) => ({
 }));
 
 export function PaddyField({ className }: { className?: string }) {
+  const { t } = useLang();
   return (
     <svg
       viewBox={`0 50 1600 ${HEIGHT - 50}`}
       preserveAspectRatio="xMidYMin slice"
       className={className}
       role="img"
-      aria-label="ধানক্ষেতের উপর সূর্য"
+      aria-label={t({ en: "The sun over a paddy field", bn: "ধানক্ষেতের উপর সূর্য" })}
     >
       <defs>
         <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
@@ -71,10 +70,22 @@ export function PaddyField({ className }: { className?: string }) {
       <g clipPath="url(#sky)">
         <g className="night-only" fill="#f6efcf">
           {stars.map((s) => (
-            <circle key={s.x} cx={s.x} cy={s.y} r={s.r} />
+            <circle
+              key={s.x}
+              className="twinkle"
+              style={{ animationDelay: `${-(s.x % 37) / 9}s` }}
+              cx={s.x}
+              cy={s.y}
+              r={s.r}
+            />
           ))}
         </g>
         <SkyDisc />
+      </g>
+
+      <g className="gate-only lift-hint" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M990 128l20-18 20 18" />
+        <path d="M990 106l20-18 20 18" opacity=".55" />
       </g>
 
       {/* Far villages and tree lines */}
@@ -107,21 +118,15 @@ export function PaddyField({ className }: { className?: string }) {
       ))}
       {seedlings.map((row) => (
         <g key={row.y} transform={`translate(0 ${row.y})`} fill={row.near ? "var(--rice-near)" : "var(--rice-far)"}>
-          <g className={row.near ? "sway" : undefined} style={row.near ? { animationDelay: row.delay } : undefined}>
-            {row.plants.map((p) => (
-              <use key={p.key} href="#seedling" transform={p.transform} />
-            ))}
+          <g className="sprouting" style={{ animationDelay: row.growDelay }}>
+            <g className={row.near ? "sway" : undefined} style={row.near ? { animationDelay: row.delay } : undefined}>
+              {row.plants.map((p) => (
+                <use key={p.key} href="#seedling" transform={p.transform} />
+              ))}
+            </g>
           </g>
         </g>
       ))}
-      <g className="night-only" fill="#e6f56f">
-        {fireflies.map((f) => (
-          <g key={f.x}>
-            <circle cx={f.x} cy={f.y} r="11" opacity=".22" />
-            <circle cx={f.x} cy={f.y} r="3.6" />
-          </g>
-        ))}
-      </g>
     </svg>
   );
 }
