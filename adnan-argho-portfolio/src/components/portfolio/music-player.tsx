@@ -12,13 +12,13 @@ const TRACK = {
   loopLength: 66.206893,
   volume: 0.5,
 };
-/** Set when a visitor pauses, so the music stays off when they come back. */
+/** Set when a visitor pauses: stays off for this visit, and plays again on the next one. */
 const OFF_KEY = "music-off";
 
 function remember(off: boolean) {
   try {
-    if (off) localStorage.setItem(OFF_KEY, "1");
-    else localStorage.removeItem(OFF_KEY);
+    if (off) sessionStorage.setItem(OFF_KEY, "1");
+    else sessionStorage.removeItem(OFF_KEY);
   } catch {
     // Storage can be blocked; pausing still works for this visit.
   }
@@ -28,7 +28,7 @@ function wantsQuiet() {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
   if (connection?.saveData) return true;
   try {
-    return localStorage.getItem(OFF_KEY) === "1";
+    return sessionStorage.getItem(OFF_KEY) === "1";
   } catch {
     return false;
   }
@@ -39,6 +39,7 @@ export function MusicPlayer() {
   const context = useRef<AudioContext | null>(null);
   const [state, setState] = useState<"off" | "loading" | "blocked" | "playing" | "failed">("off");
   const [visible, setVisible] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   /** Web Audio rather than <audio loop>: it repeats without a gap. */
   const start = async () => {
@@ -99,17 +100,20 @@ export function MusicPlayer() {
       if (root.current?.contains(e.target as Node) || wantsQuiet()) return;
       void context.current?.resume();
     };
-    window.addEventListener("pointerup", onTouch);
-    window.addEventListener("keydown", onTouch);
+    // Browsers differ on which of these counts as touching the page, so listen to all.
+    const events = ["pointerdown", "pointerup", "touchend", "click", "keydown"];
+    for (const name of events) window.addEventListener(name, onTouch, true);
     return () => {
-      window.removeEventListener("pointerup", onTouch);
-      window.removeEventListener("keydown", onTouch);
+      for (const name of events) window.removeEventListener(name, onTouch, true);
     };
   }, [state]);
 
   const playing = state === "playing";
+  // Blocked by the browser, not paused by the visitor: tell them how to start it.
+  const needsTouch = state === "blocked" && !paused;
   const toggle = () => {
     remember(playing);
+    setPaused(playing);
     if (playing) void context.current?.suspend();
     else void start();
   };
@@ -137,10 +141,16 @@ export function MusicPlayer() {
           fill="#c5e35a"
         />
       </svg>
-      <p className="hidden w-32 leading-tight sm:block">
+      <p className={`w-32 leading-tight ${needsTouch ? "" : "hidden sm:block"}`}>
         <span className="block font-bold">{TRACK.title}</span>
         <span className="block text-sm text-white/80">
-          {state === "failed" ? "আসেনি, আবার চাপুন" : state === "loading" ? "আসছে…" : "Original beat"}
+          {state === "failed"
+            ? "আসেনি, আবার চাপুন"
+            : state === "loading"
+              ? "আসছে…"
+              : needsTouch
+                ? "যেকোনো জায়গায় চাপুন"
+                : "Original beat"}
         </span>
       </p>
       <span className="flex h-6 items-end gap-[3px]" aria-hidden="true">
