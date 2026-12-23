@@ -9,7 +9,7 @@ const anekLatin = Anek_Latin({ variable: "--font-anek-latin", subsets: ["latin"]
 const anekBangla = Anek_Bangla({ variable: "--font-anek-bangla", subsets: ["bengali"], display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://adnan-eram-argho.github.io/portfolio/"),
+  metadataBase: new URL("https://adnan-eram-argho.github.io"),
   title: "Adnan Eram Argho — Full-Stack Developer · Agricultural AI · Data Science",
   description:
     "Self-taught full-stack developer from Bangladesh. Building real products & AI tools for Bangladeshi farmers and students — React, Next.js, Python, Agricultural AI.",
