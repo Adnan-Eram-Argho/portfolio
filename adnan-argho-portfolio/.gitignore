@@ -1,0 +1,26 @@
+# dependencies
+node_modules
+
+# next.js
+/.next/
+/out/
+build
+next-env.d.ts
+*.tsbuildinfo
+
+# env files (secrets কখনো GitHub-এ যাবে না)
+.env
+.env.*
+!.env.example
+
+# local database
+*.db
+*.db-journal
+
+# misc
+.DS_Store
+*.pem
+*.log
+
+# vercel
+.vercel
