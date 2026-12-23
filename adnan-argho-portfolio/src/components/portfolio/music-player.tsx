@@ -40,6 +40,7 @@ export function MusicPlayer() {
   const [state, setState] = useState<"off" | "loading" | "blocked" | "playing" | "failed">("off");
   const [visible, setVisible] = useState(false);
   const [paused, setPaused] = useState(false);
+  const pausedByVisitor = useRef(false);
 
   /** Web Audio rather than <audio loop>: it repeats without a gap. */
   const start = async () => {
@@ -67,6 +68,8 @@ export function MusicPlayer() {
       source.connect(new GainNode(ctx, { gain: TRACK.volume })).connect(ctx.destination);
       source.start(0, TRACK.loopStart);
       const sync = () => {
+        // Sound can be allowed only after the visitor has already switched away.
+        if (document.hidden && ctx.state === "running") void ctx.suspend();
         if (context.current === ctx) setState(ctx.state === "running" ? "playing" : "blocked");
       };
       ctx.addEventListener("statechange", sync);
@@ -92,12 +95,29 @@ export function MusicPlayer() {
     };
   }, []);
 
+  // Quiet while the visitor is in another tab or app; carries on when they return.
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.hidden) void context.current?.suspend();
+      else if (!pausedByVisitor.current) void context.current?.resume();
+    };
+    const onLeave = () => void context.current?.suspend();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onLeave);
+    window.addEventListener("pageshow", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("pageshow", onVisibility);
+    };
+  }, []);
+
   // Browsers usually refuse sound before the visitor has touched the page.
   // When that happens, their first click, tap or key press starts it.
   useEffect(() => {
     if (state !== "blocked" && state !== "loading") return;
     const onTouch = (e: Event) => {
-      if (root.current?.contains(e.target as Node) || wantsQuiet()) return;
+      if (root.current?.contains(e.target as Node) || pausedByVisitor.current) return;
       void context.current?.resume();
     };
     // Browsers differ on which of these counts as touching the page, so listen to all.
@@ -114,6 +134,7 @@ export function MusicPlayer() {
   const toggle = () => {
     remember(playing);
     setPaused(playing);
+    pausedByVisitor.current = playing;
     if (playing) void context.current?.suspend();
     else void start();
   };
